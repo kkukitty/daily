@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>빠루 출장 주간 플랜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --move:#8173d7;
+      --work:#5f88d2;
+      --exercise:#4d9a72;
+      --dog:#e0a73f;
+      --study:#c76643;
+      --fun:#ce6fa0;
+      --watch:#989898;
+      --todo:#bdbdbd;
+      --ink:#252525;
+      --muted:#707070;
+      --line:#e7e1dc;
+      --card:#fffdfb;
+      --bg:#fbfaf8;
+      --lav:#efeafd;
+      --lav-text:#4a3b92;
+      --shadow: 0 8px 22px rgba(52, 45, 39, 0.08), 0 2px 8px rgba(52, 45, 39, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 30px;
+      font-family: "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #ffffff 0, var(--bg) 42%, #f8f6f3 100%);
+      color: var(--ink);
+      letter-spacing: -0.04em;
+    }
+
+    .page {
+      max-width: 1420px;
+      margin: 0 auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      margin: 8px 0 26px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    .move { background: var(--move); }
+    .work { background: var(--work); }
+    .exercise { background: var(--exercise); }
+    .dog { background: var(--dog); }
+    .study { background: var(--study); }
+    .fun { background: var(--fun); }
+    .watch { background: var(--watch); }
+    .todo { background: var(--todo); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.98fr 1.02fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      min-height: 92px;
+      padding: 21px 26px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      background: linear-gradient(180deg, #fffefd 0%, #fffdfb 100%);
+    }
+
+    .date {
+      font-size: 22px;
+      line-height: 1.08;
+      font-weight: 800;
+    }
+
+    .weekday {
+      display: block;
+      font-size: 30px;
+      margin-top: 8px;
+      font-weight: 800;
+    }
+
+    .badge {
+      align-self: center;
+      background: var(--lav);
+      color: var(--lav-text);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 800;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .emoji {
+      color: #7b5fd2;
+      font-size: 36px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .content {
+      padding: 24px 26px 26px;
+    }
+
+    /* ── item: dot + checkbox + text ── */
+    .item {
+      display: grid;
+      grid-template-columns: 14px auto 1fr;
+      gap: 0 12px;
+      margin: 0 0 22px;
+      align-items: start;
+    }
+
+    .item:last-child { margin-bottom: 0; }
+
+    .item-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 7px;
+    }
+
+    /* item checkbox */
+    .item-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid #c4bce4;
+      background: #fff;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      margin-top: 4px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .item-cb::before {
+      content: "✓";
+      transform: scale(0);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      transition: transform 0.12s ease;
+    }
+
+    .item-cb:checked {
+      background: #a99de0;
+      border-color: #a99de0;
+    }
+
+    .item-cb:checked::before {
+      transform: scale(1);
+    }
+
+    /* done state: fade the whole item text */
+    .item.done .label,
+    .item.done .title,
+    .item.done .desc,
+    .item.done .sublist {
+      opacity: 0.38;
+    }
+
+    .item.done .title {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: #b4acd8;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.2;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .title {
+      font-size: 25px;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .desc {
+      font-size: 19px;
+      line-height: 1.5;
+      color: #484848;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .sublist {
+      margin: 4px 0 0 0;
+      padding-left: 0;
+      list-style: none;
+      color: #515151;
+      font-size: 18px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .sublist li::before {
+      content: "· ";
+      font-weight: 800;
+    }
+
+    .small .title { font-size: 22px; }
+    .small .label { font-size: 18px; }
+    .small .content { padding-top: 22px; }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .goal-card {
+      background: linear-gradient(135deg, #fff7ff 0%, #f3efff 100%);
+      border: 1px solid #eadff6;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 22px 30px 24px;
+    }
+
+    .routine-card {
+      background: linear-gradient(135deg, #f5fffb 0%, #eefcf8 100%);
+      border: 1px solid #dcefe8;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 22px 30px 24px;
+    }
+
+    .side-title {
+      font-size: 23px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #4c3c8e;
+    }
+
+    .routine-card .side-title { color: #438369; }
+
+    .checklist, .routine-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 18px;
+      line-height: 1.65;
+      font-weight: 600;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 3px 0;
+    }
+
+    .checklist input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid #7969c9;
+      background: #fff;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: 0.15s ease;
+    }
+
+    .checklist input[type="checkbox"]::before {
+      content: "✓";
+      transform: scale(0);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+      transition: 0.12s ease;
+    }
+
+    .checklist input[type="checkbox"]:checked {
+      background: #7969c9;
+      border-color: #7969c9;
+    }
+
+    .checklist input[type="checkbox"]:checked::before {
+      transform: scale(1);
+    }
+
+    .checklist label {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checklist input[type="checkbox"]:checked + label {
+      color: #8b82a6;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: #b4acd8;
+    }
+
+    .routine-list li::before {
+      content: "· ";
+      font-weight: 900;
+      color: #438369;
+    }
+
+    .row-span {
+      display: contents;
+    }
+
+    @media (max-width: 1150px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .side-stack { grid-column: span 2; }
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 18px; }
+      .legend { font-size: 16px; gap: 12px; }
+      .grid { grid-template-columns: 1fr; }
+      .side-stack { grid-column: auto; }
+      .weekday { font-size: 26px; }
+      .title { font-size: 22px; }
+      .card-header { min-height: 84px; }
+    }
+
+    @media print {
+      body {
+        padding: 14px;
+        background: #fff;
+      }
+      .page { max-width: none; }
+      .card, .goal-card, .routine-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="legend" aria-label="카테고리">
+      <span><i class="dot move"></i>이동</span>
+      <span><i class="dot work"></i>업무</span>
+      <span><i class="dot exercise"></i>운동</span>
+      <span><i class="dot dog"></i>강아지</span>
+      <span><i class="dot study"></i>공부</span>
+      <span><i class="dot fun"></i>여가</span>
+      <span><i class="dot watch"></i>볼일</span>
+      <span><i class="dot todo"></i>미정</span>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <header class="card-header">
+          <div class="date">6월 5일<span class="weekday">금요일</span></div>
+          <div class="badge">빠루 출국일 ✈</div>
+        </header>
+        <div class="content">
+          <div class="item" data-id="fri-1">
+            <i class="item-dot move"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">06:50 🚘</div>
+              <div class="title">공항 출발 — 빠루 배웅</div>
+              <div class="desc">7:30까지 도착 목표 · 이동 40분</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="fri-2">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">07:30 - 08:30 공항 ✈</div>
+              <div class="title">강아지 해외이동봉사 대기 & 체크인</div>
+              <div class="desc">공항 체류 약 1시간</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="fri-3">
+            <i class="item-dot move"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">08:30 - 09:10 귀가 🏠</div>
+              <div class="title">집으로 복귀</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="fri-4">
+            <i class="item-dot work"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">10:00 - 12:00 💻</div>
+              <div class="title">일하기 2시간</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="fri-5">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">18:00 - 20:30 🐕</div>
+              <div class="title">키미 저녁 등산</div>
+              <div class="desc">문학산</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="fri-6">
+            <i class="item-dot todo"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">20:30 ~📚 </div>
+              <div class="title">모자무싸 시청 and/or 13계단 읽기</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card small">
+        <header class="card-header">
+          <div class="date">6월 6일<span class="weekday">토요일</span></div>
+          <div class="emoji">☼</div>
+        </header>
+        <div class="content">
+          <div class="item" data-id="sat-1">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">09:00 - 10:00🐕</div>
+              <div class="title">꾸티 산책</div>
+              <div class="desc">연대</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sat-2">
+            <i class="item-dot exercise"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">10:00 - 11:30 👟</div>
+              <div class="title">홈트 & 샤워</div>
+              <div class="desc"><a href="https://www.youtube.com/watch?v=FoyTotlrsWI" target="_blank" rel="noopener noreferrer">Pilates by Izzy</a></div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sat-3">
+            <i class="item-dot work"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">12:00 - 14:00 💻</div>
+              <div class="title">일하기 2시간</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sat-4">
+            <i class="item-dot study"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">14:00 - 17:00 📕</div>
+              <div class="title">토플 모의고사</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sat-5">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">저녁 🐕</div>
+              <div class="title">키미 저녁 산책</div>
+              <div class="desc">연대</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sat-6">
+            <i class="item-dot fun"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">밤 📺</div>
+              <div class="title">모자무싸 시청 & 13계단 읽기</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card small">
+        <header class="card-header">
+          <div class="date">6월 7일<span class="weekday">일요일</span></div>
+          <div class="emoji">🏝️</div>
+        </header>
+        <div class="content">
+          <div class="item" data-id="sun-1">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">09:00 - 10:00🐕</div>
+              <div class="title">꾸티 산책</div>
+              <div class="desc">집앞 공원</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sun-2">
+            <i class="item-dot exercise"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">10:00 - 11:30 👟</div>
+              <div class="title">홈트 & 샤워</div>
+              <div class="desc"><a href="https://www.youtube.com/watch?v=IatPHblMaMc" target="_blank" rel="noopener noreferrer">Allisha Azlan</a></div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sun-3">
+            <i class="item-dot work"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">12:00 - 14:00 💻</div>
+              <div class="title">일하기 2시간</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sun-4">
+            <i class="item-dot study"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">오후 🎓</div>
+              <div class="title">토플 인강 알아보기</div>
+              <ul class="sublist">
+                <li>TOEFL vs IELTS 비교</li>
+                <li>학원/인강 조사</li>
+                <li>무료 모의고사 확인</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="item" data-id="sun-5">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">저녁 🐕</div>
+              <div class="title">키미 저녁 산책</div>
+              <div class="desc">MTB</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="sun-6">
+            <i class="item-dot todo"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">밤 📺</div>
+              <div class="title">모자무싸 보기</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card small">
+        <header class="card-header">
+          <div class="date">6월 8일<span class="weekday">월요일</span></div>
+          <div class="emoji">▤</div>
+        </header>
+        <div class="content">
+          <div class="item" data-id="mon-1">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">아침 🐾</div>
+              <div class="title">꾸티 아침 산책</div>
+              <div class="desc">달빛공원</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="mon-2">
+            <i class="item-dot exercise"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">10:00 - 11:30 👟</div>
+              <div class="title">홈트 & 샤워</div>
+              <div class="desc"><a href="https://www.youtube.com/watch?v=P-7Mprid5bg&t=2s" target="_blank" rel="noopener noreferrer">Desiree</a></div>
+            </div>
+          </div>
+
+          <div class="item" data-id="mon-3">
+            <i class="item-dot work"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">12:00 - 14:00 💻</div>
+              <div class="title">일하기 (2시간)</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="mon-4">
+            <i class="item-dot study"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">오후 🪸</div>
+              <div class="title">울릉도 계획 짜기</div>
+              <ul class="sublist">
+                <li>SUP 포인트</li>
+                <li>스노클링 장소</li>
+                <li>강아지 동반 동선</li>
+                <li>천부항 주변 맛집 체크</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="item" data-id="mon-5">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">저녁 🐕</div>
+              <div class="title">키미 저녁 산책</div>
+              <div class="desc">수변</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="mon-6">
+            <i class="item-dot todo"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">밤 📖</div>
+              <div class="title">13계단 읽기</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card small">
+        <header class="card-header">
+          <div class="date">6월 9일<span class="weekday">화요일</span></div>
+          <div class="emoji">🏥</div>
+        </header>
+        <div class="content">
+          <div class="item" data-id="tue-1">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">08:30 - 09:30 🐕</div>
+              <div class="title">꾸티 아침 산책</div>
+              <div class="desc">연대 뒤 근린 공원</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="tue-2">
+            <i class="item-dot move"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">10:00 - 11:00 🏥</div>
+              <div class="title">보톡스 맞으러 피부과 가기</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="tue-3">
+            <i class="item-dot watch"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">11:00 - 11:30 🦷</div>
+              <div class="title">치과 상담 예약하기 (임플란트)</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="tue-4">
+            <i class="item-dot work"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">12:00 - 14:00 💻</div>
+              <div class="title">일하기 (2시간)</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="tue-5">
+            <i class="item-dot dog"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">오후 🐕🌊</div>
+              <div class="title">키미 데리고 을왕리 바다</div>
+            </div>
+          </div>
+
+          <div class="item" data-id="tue-6">
+            <i class="item-dot move"></i>
+            <input type="checkbox" class="item-cb">
+            <div>
+              <div class="label">17:20까지 ✈</div>
+              <div class="title">빠루 데리러 공항 가기</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="side-stack">
+        <article class="goal-card">
+          <h2 class="side-title">🎯 이번 주 목표</h2>
+          <ul class="checklist">
+            <li><input type="checkbox" id="goal-1"><label for="goal-1">일 2시간씩 유지</label></li>
+            <li><input type="checkbox" id="goal-2"><label for="goal-2">토플 모의고사 1회 완료</label></li>
+            <li><input type="checkbox" id="goal-3"><label for="goal-3">토플 공부 방법 결정</label></li>
+            <li><input type="checkbox" id="goal-4"><label for="goal-4">울릉도 일정 확정</label></li>
+            <li><input type="checkbox" id="goal-5"><label for="goal-5">비키니 구매</label></li>
+            <li><input type="checkbox" id="goal-6"><label for="goal-6">치과 상담 예약</label></li>
+            <li><input type="checkbox" id="goal-7"><label for="goal-7">모자무싸 시작</label></li>
+            <li><input type="checkbox" id="goal-8"><label for="goal-8">13계단 50% 이상 읽기</label></li>
+          </ul>
+        </article>
+
+        <article class="routine-card">
+          <h2 class="side-title">🐶 강아지 루틴</h2>
+          <ul class="routine-list">
+            <li>꾸티 아침 산책: 토·일·월·화</li>
+            <li>키미 저녁 산책: 매일</li>
+            <li>제티 & 꾸마: 기본 케어 유지</li>
+          </ul>
+        </article>
+
+        <article class="goal-card">
+          <h2 class="side-title">❤️ 빠루 없는 동안</h2>
+          <div class="desc" style="font-size:21px; line-height:1.55; color:#3f3f3f;">
+            <strong>토플 시작 + 울릉도 준비 + 강아지들과 여유롭게 보내는 리셋 주간</strong><br/>
+            🌊📚🐶✈️
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'schedule-v3';
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+      catch { return {}; }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyDone(item, checked) {
+      item.classList.toggle('done', checked);
+    }
+
+    const state = loadState();
+
+    // schedule items
+    document.querySelectorAll('.item[data-id]').forEach(item => {
+      const id = item.dataset.id;
+      const cb = item.querySelector('.item-cb');
+      if (!cb) return;
+
+      if (state[id]) {
+        cb.checked = true;
+        applyDone(item, true);
+      }
+
+      cb.addEventListener('change', () => {
+        applyDone(item, cb.checked);
+        state[id] = cb.checked;
+        saveState(state);
+      });
+    });
+
+    // goal checklist
+    document.querySelectorAll('.checklist input[type="checkbox"]').forEach(cb => {
+      if (state[cb.id]) cb.checked = true;
+      cb.addEventListener('change', () => {
+        state[cb.id] = cb.checked;
+        saveState(state);
+      });
+    });
+  </script>
+
+</body>
+</html>
